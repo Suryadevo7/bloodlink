@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from . import db
-from .routers import auth, banks, me
+from .routers import auth, banks, me, stock
 from .settings import settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -23,6 +23,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(me.router)
     app.include_router(banks.router)
+    app.include_router(stock.router)
 
     @app.get("/health", tags=["ops"])
     def health():

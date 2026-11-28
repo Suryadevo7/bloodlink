@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import stock
 from ..db import get_db
 from ..deps import audit, require
 from ..models import Bank, Role, User
@@ -34,6 +35,7 @@ def create_bank(body: BankIn, request: Request, admin: User = Depends(require(Ro
     b = Bank(**body.model_dump())
     db.add(b)
     db.flush()
+    stock.create_default_levels(db, b.id)
     audit(db, admin, "bank.create", "bank", b.id, {"code": b.code}, request)
     db.commit()
     return bank_out(b)

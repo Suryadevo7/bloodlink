@@ -77,3 +77,62 @@ class StaffIn(PhoneIn):
     name: str = Field(min_length=1, max_length=120)
     bank_id: str | None = None
     role: str = Field(default="staff", pattern=r"^(staff|admin)$")
+
+
+def _norm_group(v: str) -> str:
+    v = v.strip().upper()
+    if v not in BLOOD_GROUPS:
+        raise ValueError(f"blood_group must be one of {BLOOD_GROUPS}")
+    return v
+
+
+class DonationIn(BaseModel):
+    blood_group: str
+    units: int = Field(ge=1, le=200)
+    source: str = Field(default="walk_in", pattern=r"^(walk_in|camp|recall)$")
+    shelf_life_days: int = Field(default=35, ge=21, le=42)
+    donor_phone: str | None = None  # links the donation to a registered donor (updates eligibility)
+
+    @field_validator("blood_group")
+    @classmethod
+    def _group(cls, v: str) -> str:
+        return _norm_group(v)
+
+    @field_validator("donor_phone")
+    @classmethod
+    def _p(cls, v):
+        return None if v in (None, "") else normalize_phone(v)
+
+
+class UsageIn(BaseModel):
+    blood_group: str
+    units: int = Field(ge=1, le=200)
+
+    @field_validator("blood_group")
+    @classmethod
+    def _group(cls, v: str) -> str:
+        return _norm_group(v)
+
+
+class DiscardIn(UsageIn):
+    reason: str = Field(pattern=r"^(tti_reactive|damaged|quality|other)$")
+
+
+class LevelIn(BaseModel):
+    safe_level: int = Field(ge=0, le=10000)
+    target_level: int = Field(ge=1, le=10000)
+
+
+class LevelsIn(BaseModel):
+    levels: dict[str, LevelIn]
+
+    @field_validator("levels")
+    @classmethod
+    def _keys(cls, v):
+        out = {}
+        for k, lv in v.items():
+            g = _norm_group(k)
+            if lv.target_level < lv.safe_level:
+                raise ValueError(f"{g}: target_level must be >= safe_level")
+            out[g] = lv
+        return out

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 
 def _bool(name: str, default: bool) -> bool:
@@ -47,6 +47,14 @@ settings = Settings()
 def utcnow() -> datetime:
     """Single place the app reads the clock (tests override it)."""
     return _clock()
+
+
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
+
+
+def today() -> date:
+    """Business day in India (IST has no daylight saving)."""
+    return utcnow().astimezone(IST).date()
 
 
 def _real_clock() -> datetime:

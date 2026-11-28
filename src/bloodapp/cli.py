@@ -42,6 +42,8 @@ def main() -> None:
     a = sub.add_parser("create-admin")
     a.add_argument("--phone", required=True)
     a.add_argument("--name", required=True)
+    sub.add_parser("seed-demo", help="load the synthetic demo city (history ends yesterday)")
+    sub.add_parser("close-day", help="close yesterday for all banks and store forecasts (run daily after midnight IST)")
     args = ap.parse_args()
     if args.cmd == "migrate":
         migrate()
@@ -49,6 +51,14 @@ def main() -> None:
     elif args.cmd == "create-admin":
         u = create_admin(args.phone, args.name)
         print(f"admin ready: {u.phone} ({u.id})")
+    elif args.cmd == "seed-demo":
+        from . import demo
+        with SessionLocal() as db:
+            print(demo.seed(db))
+    elif args.cmd == "close-day":
+        from . import demo, forecast
+        with SessionLocal() as db:
+            print(f"forecasts stored as of {forecast.refresh(db, before_close=demo.feed_day)}")
 
 
 if __name__ == "__main__":
