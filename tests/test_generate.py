@@ -15,7 +15,7 @@ def small():
 def test_generator_is_deterministic(small):
     again = generate(seed=7, n_days=60)
     for name in ["banks", "daily", "donors", "donor_donations", "requests", "contacts",
-                 "gt_daily", "gt_donors", "gt_contacts"]:
+                 "gt_daily", "gt_donors", "gt_contacts", "inventory_snapshot"]:
         pd.testing.assert_frame_equal(getattr(small, name), getattr(again, name), check_exact=True)
 
 

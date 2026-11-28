@@ -163,8 +163,8 @@ class Ranked:
 def rank_donors(state: DonorState, model_art: dict, bank_lat: float, bank_lon: float,
                 requested_group: str, day: int, hour: int = 18, urgency: str = "high",
                 recent_shortlist_day: np.ndarray | None = None, k: int | None = 10,
-                fairness: bool = True) -> Ranked:
-    cand = state.candidates(bank_lat, bank_lon, requested_group, day)
+                fairness: bool = True, max_km: float = MAX_DISTANCE_KM) -> Ranked:
+    cand = state.candidates(bank_lat, bank_lon, requested_group, day, max_km=max_km)
     if len(cand) == 0:
         empty = np.array([], dtype=float)
         return Ranked(cand, empty, empty, pd.DataFrame(columns=RESPONSE_FEATURES))

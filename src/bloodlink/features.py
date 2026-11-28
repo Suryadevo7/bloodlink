@@ -69,12 +69,16 @@ def build_features(daily: pd.DataFrame, banks: pd.DataFrame) -> pd.DataFrame:
     df["demand"] = df["units_used"] + df["unmet_units"]
     g = df.groupby(["bank_id", "blood_group"], sort=False)
 
+    def roll(col: str, w: int, how: str, min_periods: int = 1) -> np.ndarray:
+        r = getattr(g[col].rolling(w, min_periods=min_periods), how)()
+        return r.reset_index(level=[0, 1], drop=True).sort_index().values
+
     for w in (3, 7, 14, 28):
-        df[f"demand_mean_{w}"] = g["demand"].transform(lambda s, w=w: s.rolling(w, min_periods=1).mean())
-        df[f"donations_mean_{w}"] = g["donations_in"].transform(lambda s, w=w: s.rolling(w, min_periods=1).mean())
-    df["demand_std_7"] = g["demand"].transform(lambda s: s.rolling(7, min_periods=2).std()).fillna(0.0)
-    df["unmet_sum_7"] = g["unmet_units"].transform(lambda s: s.rolling(7, min_periods=1).sum())
-    df["recalled_sum_7"] = g["donations_recalled"].transform(lambda s: s.rolling(7, min_periods=1).sum())
+        df[f"demand_mean_{w}"] = roll("demand", w, "mean")
+        df[f"donations_mean_{w}"] = roll("donations_in", w, "mean")
+    df["demand_std_7"] = np.nan_to_num(roll("demand", 7, "std", min_periods=2), nan=0.0)
+    df["unmet_sum_7"] = roll("unmet_units", 7, "sum")
+    df["recalled_sum_7"] = roll("donations_recalled", 7, "sum")
     df["inv_change_3"] = df["inventory_end"] - g["inventory_end"].shift(3)
     df["inv_change_7"] = df["inventory_end"] - g["inventory_end"].shift(7)
     df["demand_ratio_1_28"] = df["demand"] / df["demand_mean_28"].clip(lower=0.1)

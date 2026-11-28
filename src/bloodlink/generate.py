@@ -87,6 +87,7 @@ class Dataset:
     gt_daily: pd.DataFrame
     gt_donors: pd.DataFrame
     gt_contacts: pd.DataFrame
+    inventory_snapshot: pd.DataFrame
 
 
 def _make_banks(rng: np.random.Generator) -> pd.DataFrame:
@@ -197,6 +198,7 @@ def generate(seed: int = C.SEED, n_days: int = C.N_DAYS) -> Dataset:
     don_log, req_log, contact_log, gt_contact = [], [], [], []
     req_id = 0
     contact_id = 0
+    snapshot = None
 
     for t in range(n_days):
         d = C.day_to_date(t)
@@ -256,6 +258,17 @@ def generate(seed: int = C.SEED, n_days: int = C.N_DAYS) -> Dataset:
                                int(used[s]), int(unmet[s]), int(expired[s]), int(expiring[s]), int(end[s])))
             gt_rows.append((t, series_bank[s], series_group[s], float(lam_d[s]), float(spike_s[s]),
                             int(demand[s])))
+
+        if t == min(C.VAL_END_DAY, n_days - 1):
+            # unit-age profile at the end of the last validation day: the live API starts from it
+            nz = np.argwhere(inv.hist > 0)
+            snapshot = pd.DataFrame({
+                "day": t,
+                "bank_id": banks.bank_id.values[series_bank[nz[:, 0]]],
+                "blood_group": group_names[series_group[nz[:, 0]]],
+                "age_days": nz[:, 1],
+                "units": inv.hist[nz[:, 0], nz[:, 1]],
+            })
 
         hist_end = np.roll(hist_end, 1, axis=0)
         hist_end[0] = end
@@ -328,7 +341,7 @@ def generate(seed: int = C.SEED, n_days: int = C.N_DAYS) -> Dataset:
     gt_contacts = pd.DataFrame(gt_contact, columns=["contact_id", "true_response_prob"])
 
     return Dataset(banks, daily, donors, donor_donations, requests, contacts,
-                   gt_daily, gt_donors, gt_contacts)
+                   gt_daily, gt_donors, gt_contacts, snapshot)
 
 
 def save(ds: Dataset) -> None:
@@ -337,7 +350,8 @@ def save(ds: Dataset) -> None:
     if C.WAREHOUSE.exists():
         C.WAREHOUSE.unlink()
     con = duckdb.connect(str(C.WAREHOUSE))
-    for name in ["banks", "daily", "donors", "donor_donations", "requests", "contacts"]:
+    for name in ["banks", "daily", "donors", "donor_donations", "requests", "contacts",
+                 "inventory_snapshot"]:
         df = getattr(ds, name)
         con.register("tmp_df", df)
         con.execute(f"CREATE TABLE {name} AS SELECT * FROM tmp_df")
