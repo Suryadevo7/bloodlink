@@ -1,0 +1,3 @@
+*
+!mobile/build/web
+!deploy/nginx-web.conf

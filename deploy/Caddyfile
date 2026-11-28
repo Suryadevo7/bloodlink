@@ -1,0 +1,7 @@
+# Caddy gets and renews HTTPS certificates automatically. Replace the domains with yours.
+api.example.in {
+    reverse_proxy api:8080
+}
+app.example.in {
+    reverse_proxy web:80
+}

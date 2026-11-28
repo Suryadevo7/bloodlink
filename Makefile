@@ -3,7 +3,7 @@ PIP ?= .venv/bin/pip
 API_URL ?= http://localhost:8000
 export PYTHONPATH := src:.
 
-.PHONY: app-migrate app-serve app-test setup generate train evaluate serve simulate monitor dashboard screenshots test all clean docker-up
+.PHONY: app-migrate app-serve app-test app-web app-up app-down setup generate train evaluate serve simulate monitor dashboard screenshots test all clean docker-up
 
 setup:
 	python3 -m venv .venv
@@ -52,3 +52,15 @@ app-serve:
 
 app-test:
 	$(PY) -m pytest -q tests/app
+
+FLUTTER ?= flutter
+API_BASE_URL_WEB ?= http://localhost:8080
+
+app-web:
+	cd mobile && $(FLUTTER) build web --release --no-web-resources-cdn --dart-define=API_BASE_URL=$(API_BASE_URL_WEB)
+
+app-up: app-web
+	docker compose -f docker-compose.app.yml up --build -d
+
+app-down:
+	docker compose -f docker-compose.app.yml down

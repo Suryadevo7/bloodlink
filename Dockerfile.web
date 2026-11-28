@@ -1,0 +1,5 @@
+# Serves the Flutter web build (staff desk / admin in a browser).
+# Build it first:  cd mobile && flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL=...
+FROM nginx:1.27-alpine
+COPY deploy/nginx-web.conf /etc/nginx/conf.d/default.conf
+COPY mobile/build/web /usr/share/nginx/html

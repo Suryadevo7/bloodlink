@@ -7,3 +7,5 @@ reports
 docs
 **/__pycache__
 .pytest_cache
+mobile
+.github

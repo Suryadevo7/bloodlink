@@ -12,6 +12,7 @@ RUN pip install -r requirements.txt
 COPY src ./src
 COPY scripts ./scripts
 COPY dashboard ./dashboard
+COPY alembic.ini .
 
 # Synthetic data and models are deterministic (fixed seed), so build them into the image.
 RUN python src/generate.py \

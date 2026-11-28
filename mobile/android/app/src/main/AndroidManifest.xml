@@ -1,4 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- release builds need these declared explicitly (the template only adds INTERNET to debug) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- approximate location only: the app stores donor areas to ~1 km -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
         android:label="bloodlink"
         android:name="${applicationName}"

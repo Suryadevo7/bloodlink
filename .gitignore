@@ -10,3 +10,4 @@ reports/*.json
 .DS_Store
 *.egg-info/
 .ipynb_checkpoints/
+.env

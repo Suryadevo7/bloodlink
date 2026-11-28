@@ -1,0 +1,16 @@
+# Production override: HTTPS via Caddy, no public database or raw API ports.
+#   docker compose -f docker-compose.app.yml -f docker-compose.prod.yml up -d --build
+services:
+  api:
+    ports: !reset []
+  web:
+    ports: !reset []
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [api, web]
+volumes:
+  caddy_data:
