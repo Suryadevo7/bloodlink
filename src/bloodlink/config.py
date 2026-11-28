@@ -31,7 +31,6 @@ WARMUP_DAYS = 28              # rolling-feature warm-up, dropped from modelling
 
 # City centre (a fictional city; coordinates only give the map a realistic scale)
 CITY_LAT, CITY_LON = 17.40, 78.48
-NEIGHBOR_RADIUS_KM = 6.0
 
 # Time-based split (inclusive dates).
 TRAIN_END = date(2025, 4, 30)
