@@ -4,6 +4,9 @@ class AppConfig {
   static const apiBaseUrl =
       String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:8080');
 
+  /// False for builds made before a real server address was set (the placeholder example.com).
+  static bool get serverConfigured => !Uri.parse(apiBaseUrl).host.endsWith('example.com');
+
   /// Version of the privacy policy the user consents to (must match the server).
   static const privacyPolicyUrl = String.fromEnvironment('PRIVACY_POLICY_URL',
       defaultValue: 'https://example.com/bloodlink/privacy');

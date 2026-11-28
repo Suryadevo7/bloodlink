@@ -77,7 +77,10 @@ class HttpApi extends BloodlinkApi {
     try {
       res = await http.Response.fromStream(await _http.send(req).timeout(const Duration(seconds: 20)));
     } catch (_) {
-      throw ApiException(0, 'Cannot reach the server. Check your internet connection.');
+      throw ApiException(0, AppConfig.serverConfigured
+          ? 'Cannot reach the bloodlink server (${base.host}). Check your internet connection, '
+              'or the server may be down.'
+          : 'This build is not connected to a bloodlink server yet.');
     }
     final text = utf8.decode(res.bodyBytes);
     final data = text.isEmpty ? null : jsonDecode(text);

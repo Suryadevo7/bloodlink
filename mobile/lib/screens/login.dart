@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config.dart';
 import '../state/session.dart';
 import '../widgets/common.dart';
 
@@ -72,6 +73,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 Text('Blood when it is needed, donors before it runs out.',
                     textAlign: TextAlign.center, style: t.bodyMedium),
                 const SizedBox(height: 32),
+                if (!AppConfig.serverConfigured)
+                  Card(
+                    key: const Key('no_server'),
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    child: const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Text('This build is not connected to a bloodlink server yet, so login codes cannot be '
+                          'sent. Set the API_BASE_URL variable in GitHub and rebuild the app.'),
+                    ),
+                  ),
+                const SizedBox(height: 12),
                 TextField(
                   key: const Key('phone'),
                   controller: _phone,
