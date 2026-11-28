@@ -4,6 +4,8 @@ import os
 os.environ.setdefault("APP_ENV", "dev")
 os.environ.setdefault("OTP_PROVIDER", "console")
 os.environ.setdefault("PUSH_PROVIDER", "console")
+os.environ.setdefault("RATE_LIMIT_AUTH_PER_MIN", "100000")
+os.environ.setdefault("RATE_LIMIT_PER_MIN", "100000")
 TEST_DB = os.environ.get("TEST_DATABASE_URL",
                          "postgresql+psycopg://bloodlink:bloodlink@localhost:5432/bloodlink_test")
 os.environ["DATABASE_URL"] = TEST_DB

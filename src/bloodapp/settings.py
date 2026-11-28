@@ -26,6 +26,8 @@ class Settings:
     cors_origins: list[str] = field(default_factory=lambda: [
         o.strip() for o in os.environ.get("CORS_ORIGINS", "*").split(",") if o.strip()])
     demo_mode: bool = field(default_factory=lambda: _bool("DEMO_MODE", True))
+    rate_limit_per_min: int = field(default_factory=lambda: int(os.environ.get("RATE_LIMIT_PER_MIN", "240")))
+    rate_limit_auth_per_min: int = field(default_factory=lambda: int(os.environ.get("RATE_LIMIT_AUTH_PER_MIN", "20")))
     # store donor locations rounded to 2 decimals (~1.1 km) to avoid keeping exact home addresses
     location_precision: int = 2
 

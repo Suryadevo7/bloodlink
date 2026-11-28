@@ -44,6 +44,7 @@ def main() -> None:
     a.add_argument("--name", required=True)
     sub.add_parser("seed-demo", help="load the synthetic demo city (history ends yesterday)")
     sub.add_parser("close-day", help="close yesterday for all banks and store forecasts (run daily after midnight IST)")
+    sub.add_parser("purge", help="apply data-retention rules (run daily)")
     args = ap.parse_args()
     if args.cmd == "migrate":
         migrate()
@@ -55,6 +56,10 @@ def main() -> None:
         from . import demo
         with SessionLocal() as db:
             print(demo.seed(db))
+    elif args.cmd == "purge":
+        from .routers.privacy import purge
+        with SessionLocal() as db:
+            print(purge(db))
     elif args.cmd == "close-day":
         from . import demo, forecast
         with SessionLocal() as db:
