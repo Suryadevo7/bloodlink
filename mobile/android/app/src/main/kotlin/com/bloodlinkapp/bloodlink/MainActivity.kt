@@ -1,0 +1,5 @@
+package com.bloodlinkapp.bloodlink
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity()
