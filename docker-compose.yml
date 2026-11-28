@@ -1,0 +1,38 @@
+services:
+  api:
+    build: .
+    image: bloodlink:latest
+    command: uvicorn bloodlink.api:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - logs:/app/logs
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  dashboard:
+    image: bloodlink:latest
+    command: streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0 --server.headless true
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # optional: docker compose --profile sim up simulator
+  simulator:
+    image: bloodlink:latest
+    profiles: ["sim"]
+    command: python scripts/simulate.py --api http://api:8000 --sleep 0.2
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  logs:
