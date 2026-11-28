@@ -3,6 +3,7 @@ name: ci
 on:
   push:
   pull_request:
+  workflow_dispatch:   # "Run workflow" button: rebuild the app after changing repository variables
 
 env:
   FLUTTER_VERSION: "3.50.1"
