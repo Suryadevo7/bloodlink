@@ -35,7 +35,7 @@ dashboard:
 test:
 	$(PY) -m pytest -q
 
-all: generate train evaluate test
+all: setup generate train evaluate test
 
 docker-up:
 	docker compose up --build
