@@ -1,0 +1,79 @@
+"""API request/response schemas (Pydantic v2)."""
+from __future__ import annotations
+
+from datetime import date
+
+from pydantic import BaseModel, Field, field_validator
+
+from .eligibility import BLOOD_GROUPS
+from .security import normalize_phone
+
+
+class PhoneIn(BaseModel):
+    phone: str
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        return normalize_phone(v)
+
+
+class OtpVerifyIn(PhoneIn):
+    code: str = Field(pattern=r"^\d{6}$")
+
+
+class TokenOut(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    role: str
+    is_new_user: bool
+
+
+class ConsentIn(BaseModel):
+    purpose: str = Field(pattern=r"^(donor_matching|push_notifications)$")
+    granted: bool
+    policy_version: str = Field(min_length=1, max_length=20)
+
+
+class DonorProfileIn(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    blood_group: str
+    sex: str = Field(pattern=r"^(male|female|other)$")
+    date_of_birth: date
+    lat: float = Field(ge=6.0, le=38.0)     # India bounding box
+    lon: float = Field(ge=68.0, le=98.0)
+    last_donation_date: date | None = None
+    available: bool = True
+
+    @field_validator("blood_group")
+    @classmethod
+    def _group(cls, v: str) -> str:
+        v = v.strip().upper()
+        if v not in BLOOD_GROUPS:
+            raise ValueError(f"blood_group must be one of {BLOOD_GROUPS}")
+        return v
+
+
+class AvailabilityIn(BaseModel):
+    available: bool
+
+
+class PushTokenIn(BaseModel):
+    token: str = Field(min_length=10, max_length=4096)
+
+
+class BankIn(BaseModel):
+    code: str = Field(pattern=r"^[A-Z0-9\-]{2,20}$")
+    name: str = Field(min_length=2, max_length=160)
+    kind: str = "hospital"
+    city: str = Field(min_length=2, max_length=80)
+    lat: float = Field(ge=6.0, le=38.0)
+    lon: float = Field(ge=68.0, le=98.0)
+    license_no: str | None = None
+    phone: str | None = None
+
+
+class StaffIn(PhoneIn):
+    name: str = Field(min_length=1, max_length=120)
+    bank_id: str | None = None
+    role: str = Field(default="staff", pattern=r"^(staff|admin)$")
