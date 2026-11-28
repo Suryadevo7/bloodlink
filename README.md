@@ -8,6 +8,64 @@
 
 ![dashboard](docs/screenshots/dashboard_map.png)
 
+## The bloodlink app (Android + web)
+
+The research pipeline below is wrapped in a product for Indian blood banks and volunteer donors:
+
+- **Donors (Android app):**
+  - Phone login with a one-time code, and a consent screen before any data is stored.
+  - Eligibility under Indian rules: age 18–65, 90 days between donations for men, 120 for women.
+  - Alerts only when a nearby bank needs a compatible group; accept or decline with one tap.
+  - The donor's number reaches the bank **only after they accept**.
+  - Download their data or delete their account at any time.
+- **Blood-bank staff (app or web):**
+  - Live stock for each blood group, entered as units received, issued and discarded.
+  - A 72-hour risk level that updates in real time.
+  - Ask the best-ranked donors to come in, and see who accepted.
+  - A city-wide risk view.
+- **Admin:** onboard banks and staff.
+
+| Donor: request alert | Donor: status | Staff: live stock | Staff: request with accepted donor |
+|---|---|---|---|
+| ![](docs/screenshots/app/03_donor_request.png) | ![](docs/screenshots/app/02_donor_status.png) | ![](docs/screenshots/app/05_staff_stock.png) | ![](docs/screenshots/app/06_staff_request_detail.png) |
+
+Screenshots are from the web build of the same Flutter code, running against the real API with demo data.
+
+**Under the hood:**
+- **API:** FastAPI + PostgreSQL (`src/bloodapp`, Alembic migrations).
+- **Stock tracking:** dated batches with a per-unit draw ledger, so issued units are traceable and expiry is exact.
+- **Forecasting:**
+  - Banks whose model has been validated (the demo city) use the LightGBM forecaster from this repo.
+  - Real banks use a transparent days-of-stock rule until the model is validated on their own data.
+- **Donor matching:** hard eligibility, consent and compatibility filters. Ranking uses the response model, plus a 7-day fatigue rule and a cap of 4 contacts per donor per 30 days.
+- **Live updates and push:** WebSocket live updates, Firebase push with quiet hours.
+- **Privacy and security:** DPDP-style consent ledger, data export and erasure, audit log, rate limits.
+
+```bash
+make app-test                                   # 64 backend tests (needs PostgreSQL; see tests/app/conftest.py)
+cd mobile && flutter test                       # 9 widget tests
+make app-up                                     # Postgres + API + scheduler + web app via docker compose
+```
+
+**Docs:**
+- [docs/DEPLOY.md](docs/DEPLOY.md): servers, SMS, push, Android signing, backups.
+- [docs/PLAY_STORE.md](docs/PLAY_STORE.md): release checklist, listing text, Data Safety answers.
+- [docs/PRIVACY_POLICY.md](docs/PRIVACY_POLICY.md): a **draft** that needs legal review.
+
+**Status, honestly:**
+- **Built and tested:**
+  - All backend features above, with 103 Python tests including 64 for the app.
+  - The Flutter app, with 9 widget tests and an end-to-end web check against the API.
+  - The docker-compose stack.
+  - CI builds the Android APK and App Bundle.
+- **Not yet done:**
+  - Real-world validation: the forecasts and response model were trained on **synthetic data**.
+  - Legal review.
+  - DLT/SMS and Firebase accounts.
+  - The final app icon and application ID.
+  - Reviewer access for Google.
+  - Running on real phones beyond the CI build.
+
 ## The problem
 
 A blood bank runs out of a specific group, often O-neg or AB-neg, with little warning. When it
