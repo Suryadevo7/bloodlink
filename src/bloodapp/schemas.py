@@ -136,3 +136,33 @@ class LevelsIn(BaseModel):
                 raise ValueError(f"{g}: target_level must be >= safe_level")
             out[g] = lv
         return out
+
+
+class RequestIn(BaseModel):
+    blood_group: str
+    units_needed: int = Field(ge=1, le=50)
+    urgency: str | None = Field(default=None, pattern=r"^(critical|high|standard)$")
+    notify_count: int = Field(default=10, ge=1, le=30)
+    note: str | None = Field(default=None, max_length=280)
+
+    @field_validator("blood_group")
+    @classmethod
+    def _group(cls, v: str) -> str:
+        return _norm_group(v)
+
+
+class NotifyMoreIn(BaseModel):
+    count: int = Field(default=10, ge=1, le=30)
+
+
+class CloseRequestIn(BaseModel):
+    status: str = Field(pattern=r"^(fulfilled|cancelled)$")
+
+
+class OutcomeIn(BaseModel):
+    outcome: str = Field(pattern=r"^(donated|no_show)$")
+    shelf_life_days: int = Field(default=35, ge=21, le=42)
+
+
+class RespondIn(BaseModel):
+    accept: bool

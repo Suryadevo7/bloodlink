@@ -193,6 +193,40 @@ class RiskSnapshot(Base):
     computed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class DonationRequest(Base):
+    """A bank asks registered donors to come and donate."""
+    __tablename__ = "donation_requests"
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_uuid)
+    bank_id: Mapped[str] = mapped_column(ForeignKey("banks.id"), index=True)
+    blood_group: Mapped[str] = mapped_column(String(3))
+    units_needed: Mapped[int] = mapped_column(Integer)
+    urgency: Mapped[str] = mapped_column(String(10))          # critical | high | standard
+    status: Mapped[str] = mapped_column(String(10), default="open")  # open | fulfilled | cancelled | expired
+    note: Mapped[str | None] = mapped_column(String(280))
+    created_by: Mapped[str | None] = mapped_column(String(36))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class RequestContact(Base):
+    """One donor notified about one request, and what happened."""
+    __tablename__ = "request_contacts"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    request_id: Mapped[str] = mapped_column(ForeignKey("donation_requests.id", ondelete="CASCADE"), index=True)
+    donor_user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    rank: Mapped[int] = mapped_column(Integer)
+    p_response: Mapped[float] = mapped_column(Float)
+    score: Mapped[float] = mapped_column(Float)
+    distance_km: Mapped[float] = mapped_column(Float)
+    # notified | accepted | declined | donated | no_show | expired
+    status: Mapped[str] = mapped_column(String(10), default="notified")
+    push_sent: Mapped[bool] = mapped_column(Boolean, default=False)
+    notified_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    responded_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    __table_args__ = (Index("uq_request_donor", "request_id", "donor_user_id", unique=True),)
+
+
 class AppMeta(Base):
     __tablename__ = "app_meta"
     key: Mapped[str] = mapped_column(String(40), primary_key=True)
@@ -212,4 +246,4 @@ class AuditLog(Base):
 
 
 __all__ = ["Role", "Sex", "User", "DonorProfile", "Consent", "OtpChallenge", "Bank", "GroupLevel", "StockEvent",
-           "Batch", "BatchDraw", "DailyStock", "RiskSnapshot", "AppMeta", "AuditLog"]
+           "Batch", "BatchDraw", "DailyStock", "RiskSnapshot", "DonationRequest", "RequestContact", "AppMeta", "AuditLog"]

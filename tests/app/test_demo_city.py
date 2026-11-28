@@ -41,3 +41,22 @@ def test_seed_and_model_risk(pipeline, client, admin_token):
     with SessionLocal() as db:
         assert db.scalar(select(func.count()).select_from(StockEvent)) == n_ev
     assert bank is not None
+
+
+def test_demo_requests_never_reach_real_donors(pipeline, client, admin_token):
+    from .conftest import make_donor
+    with SessionLocal() as db:
+        demo.seed(db)
+        bank = db.scalar(select(Bank).where(Bank.code == "DEMO-B03"))
+    make_donor(client, phone="9800000001", group="O+", lat=bank.lat, lon=bank.lon, push=True)
+    r = client.post(f"/banks/{bank.id}/requests", json={"blood_group": "O+", "units_needed": 2, "notify_count": 10},
+                    headers=auth(admin_token))
+    assert r.status_code == 201
+    contacts = r.json()["contacts"]
+    assert len(contacts) == 10
+    from bloodapp import notify
+    assert notify.ConsolePush.sent == []
+    with SessionLocal() as db:
+        from bloodapp.models import RequestContact
+        uids = db.scalars(select(RequestContact.donor_user_id)).all()
+        assert all(u.startswith("demo-donor-") for u in uids)

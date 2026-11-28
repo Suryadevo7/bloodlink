@@ -11,6 +11,7 @@ from .. import demo, forecast, stock
 from ..db import get_db
 from ..deps import audit, require, staff_bank_id
 from ..models import Bank, DailyStock, GroupLevel, Role, User
+from ..realtime import hub
 from ..schemas import DiscardIn, DonationIn, LevelsIn, UsageIn
 from ..settings import today
 
@@ -28,7 +29,11 @@ def _bank(db: Session, user: User, bank_id: str) -> Bank:
 
 def _after_change(db: Session, bank: Bank) -> list[dict]:
     db.commit()
-    return forecast.live_risk(db, [bank])
+    items = forecast.live_risk(db, [bank])
+    msg = {"bank_id": bank.id, "summary": forecast.summarize(items), "groups": items}
+    hub.publish(f"bank:{bank.id}", "risk.updated", msg)
+    hub.publish("admin", "risk.updated", msg)
+    return items
 
 
 @router.post("/banks/{bank_id}/stock/donations", status_code=201)
