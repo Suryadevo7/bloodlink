@@ -1,0 +1,182 @@
+{
+  "forecast": {
+    "test_period": [
+      "2025-09-01",
+      "2025-12-27"
+    ],
+    "threshold": 0.032744307600040594,
+    "target_recall": 0.9,
+    "systems": {
+      "lightgbm": {
+        "threshold": 0.032744307600040594,
+        "precision": 0.1471302763437595,
+        "recall": 0.9380445304937076,
+        "pr_auc": 0.36000673978184056,
+        "alerts": 6586,
+        "positives": 1033,
+        "rows": 17116,
+        "tp": 969,
+        "fp": 5617,
+        "fn": 64,
+        "onsets": 393,
+        "caught_48h_early": 334,
+        "caught_any_lead": 390,
+        "share_48h_early": 0.8498727735368957,
+        "share_caught": 0.9923664122137404
+      },
+      "baseline_rule_dos_lt_3": {
+        "threshold": -2.999999999,
+        "precision": 0.19616204690831557,
+        "recall": 0.356243949661181,
+        "pr_auc": 0.17809651975178245,
+        "alerts": 1876,
+        "positives": 1033,
+        "rows": 17116,
+        "tp": 368,
+        "fp": 1508,
+        "fn": 665,
+        "onsets": 393,
+        "caught_48h_early": 136,
+        "caught_any_lead": 198,
+        "share_48h_early": 0.3460559796437659,
+        "share_caught": 0.5038167938931297
+      },
+      "baseline_dos_tuned": {
+        "threshold": -19.999999999,
+        "precision": 0.07216007562628013,
+        "recall": 0.8867376573088093,
+        "pr_auc": 0.17809651975178245,
+        "alerts": 12694,
+        "positives": 1033,
+        "rows": 17116,
+        "tp": 916,
+        "fp": 11778,
+        "fn": 117,
+        "onsets": 393,
+        "caught_48h_early": 320,
+        "caught_any_lead": 364,
+        "share_48h_early": 0.8142493638676844,
+        "share_caught": 0.926208651399491
+      }
+    },
+    "per_group": [
+      {
+        "blood_group": "O+",
+        "rows": 2274,
+        "positives": 60,
+        "precision": 0.108,
+        "recall": 0.833,
+        "pr_auc": 0.478
+      },
+      {
+        "blood_group": "O-",
+        "rows": 1929,
+        "positives": 286,
+        "precision": 0.234,
+        "recall": 0.969,
+        "pr_auc": 0.451
+      },
+      {
+        "blood_group": "A+",
+        "rows": 2300,
+        "positives": 60,
+        "precision": 0.092,
+        "recall": 0.917,
+        "pr_auc": 0.237
+      },
+      {
+        "blood_group": "A-",
+        "rows": 2074,
+        "positives": 141,
+        "precision": 0.132,
+        "recall": 0.965,
+        "pr_auc": 0.341
+      },
+      {
+        "blood_group": "B+",
+        "rows": 2293,
+        "positives": 68,
+        "precision": 0.116,
+        "recall": 0.853,
+        "pr_auc": 0.369
+      },
+      {
+        "blood_group": "B-",
+        "rows": 2014,
+        "positives": 167,
+        "precision": 0.167,
+        "recall": 0.946,
+        "pr_auc": 0.301
+      },
+      {
+        "blood_group": "AB+",
+        "rows": 2207,
+        "positives": 151,
+        "precision": 0.128,
+        "recall": 0.927,
+        "pr_auc": 0.251
+      },
+      {
+        "blood_group": "AB-",
+        "rows": 2025,
+        "positives": 100,
+        "precision": 0.123,
+        "recall": 0.95,
+        "pr_auc": 0.319
+      }
+    ]
+  },
+  "donors": {
+    "k": 10,
+    "test_requests": 858,
+    "policies": {
+      "bloodlink": {
+        "expected_precision_at_k": 0.5758690115133394,
+        "realized_precision_at_k": 0.5714452214452214,
+        "mean_distance_km": 3.023071251682962,
+        "distinct_donors_shortlisted": 2412,
+        "max_times_one_donor_shortlisted": 78,
+        "top1pct_donor_share_of_shortlists": 0.14696969696969697
+      },
+      "bloodlink_no_fairness": {
+        "expected_precision_at_k": 0.6854817463043127,
+        "realized_precision_at_k": 0.6897435897435898,
+        "mean_distance_km": 2.556853997946733,
+        "distinct_donors_shortlisted": 1040,
+        "max_times_one_donor_shortlisted": 115,
+        "top1pct_donor_share_of_shortlists": 0.3048951048951049
+      },
+      "response_model_only": {
+        "expected_precision_at_k": 0.709770524378175,
+        "realized_precision_at_k": 0.7212121212121212,
+        "mean_distance_km": 4.2574420399205515,
+        "distinct_donors_shortlisted": 730,
+        "max_times_one_donor_shortlisted": 245,
+        "top1pct_donor_share_of_shortlists": 0.43135198135198133
+      },
+      "nearest_first": {
+        "expected_precision_at_k": 0.3499763367927881,
+        "realized_precision_at_k": 0.3534965034965035,
+        "mean_distance_km": 1.0923919790817216,
+        "distinct_donors_shortlisted": 872,
+        "max_times_one_donor_shortlisted": 94,
+        "top1pct_donor_share_of_shortlists": 0.27867132867132866
+      },
+      "random": {
+        "expected_precision_at_k": 0.16854261737626844,
+        "realized_precision_at_k": 0.168997668997669,
+        "mean_distance_km": 8.827432211877468,
+        "distinct_donors_shortlisted": 3017,
+        "max_times_one_donor_shortlisted": 16,
+        "top1pct_donor_share_of_shortlists": 0.06841491841491841
+      }
+    },
+    "response_model_test": {
+      "contacts": 23918,
+      "auc": 0.809658174206046,
+      "brier": 0.09307484800969415,
+      "base_rate": 0.13149092733506146,
+      "mean_pred": 0.13069242069657652
+    }
+  }
+}
