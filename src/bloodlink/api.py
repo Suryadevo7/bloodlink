@@ -134,7 +134,8 @@ def get_risk(bank_id: str | None = Query(default=None, pattern=r"^B\d{2}$"),
 
 @app.get("/donors/{bank_id}/{blood_group}")
 def get_donors(bank_id: str = Path(pattern=r"^B\d{2}$"), blood_group: str = Path(),
-               k: int = Query(default=10, ge=1, le=50), hour: int = Query(default=18, ge=0, le=23)):
+               k: int = Query(default=10, ge=1, le=50), hour: int = Query(default=18, ge=0, le=23),
+               preview: bool = False):
     s = store()
     try:
         group = normalize_group(blood_group)
@@ -142,7 +143,7 @@ def get_donors(bank_id: str = Path(pattern=r"^B\d{2}$"), blood_group: str = Path
         raise HTTPException(422, str(exc)) from exc
     if bank_id not in set(s.banks.bank_id):
         raise HTTPException(404, f"unknown bank {bank_id}")
-    return s.donors(bank_id, group, k=k, hour=hour)
+    return s.donors(bank_id, group, k=k, hour=hour, preview=preview)
 
 
 @app.get("/banks")

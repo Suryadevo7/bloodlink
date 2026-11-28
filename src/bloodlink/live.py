@@ -210,7 +210,8 @@ class LiveStore:
             return df.copy()
 
     # ---------------------------------------------------------------- donors
-    def donors(self, bank_id: str, blood_group: str, k: int = 10, hour: int = 18) -> dict:
+    def donors(self, bank_id: str, blood_group: str, k: int = 10, hour: int = 18,
+               preview: bool = False) -> dict:
         with self.lock:
             r = self.latest_risk
             row = r[(r.bank_id == bank_id) & (r.blood_group == blood_group)].iloc[0]
@@ -232,7 +233,8 @@ class LiveStore:
                 pr = self.response["model"].predict_proba(
                     f[self.response["features"]], num_iteration=self.response["best_iteration"])[:, 1]
                 best_hours.append(int(hours[pr.argmax()]))
-            self.last_shortlisted[ranked.idx] = today
+            if not preview:  # a preview (e.g. dashboard browsing) does not count towards fatigue
+                self.last_shortlisted[ranked.idx] = today
             ds = self.donor_state
             items = []
             for j, i in enumerate(ranked.idx):
@@ -251,7 +253,7 @@ class LiveStore:
                     [(as_of, bank_id, blood_group, urgency, it["rank"], it["donor_id"], it["p_response"],
                       it["score"], it["distance_km"]) for it in items])
             with open(self.log_path, "a") as fh:
-                fh.write(json.dumps({"type": "donors", "as_of": str(as_of), "bank_id": bank_id,
+                fh.write(json.dumps({"type": "donors", "preview": preview, "as_of": str(as_of), "bank_id": bank_id,
                                      "blood_group": blood_group, "urgency": urgency, "hour": hour,
                                      "donors": items}) + "\n")
             return {"bank_id": bank_id, "blood_group": blood_group, "as_of": str(as_of),

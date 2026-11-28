@@ -107,3 +107,9 @@ def test_predictions_are_logged(client):
     risk = [x for x in lines if x["type"] == "risk"]
     assert len(risk) >= 160 and "features" in risk[0]
     assert any(x["type"] == "donors" for x in lines)
+
+
+def test_preview_does_not_rotate(client):
+    a = [d["donor_id"] for d in client.get("/donors/B09/B%2B", params={"preview": True}).json()["donors"]]
+    b = [d["donor_id"] for d in client.get("/donors/B09/B%2B", params={"preview": True}).json()["donors"]]
+    assert a == b
